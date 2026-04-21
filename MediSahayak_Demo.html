@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediSahayak — Intelligent Health Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#0b0f1a;--card:#111827;--card2:#1a2235;--border:#1e2d45;--accent:#00d4aa;--accent2:#0099ff;--danger:#ff4757;--warn:#ff9f43;--mild:#ffd32a;--safe:#2ed573;--text:#e8eef7;--muted:#6b7a99;--mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,170,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px;}
+  header{text-align:center;margin-bottom:48px;}
+  .logo-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3);padding:6px 16px;border-radius:100px;font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:20px;}
+  .logo-pill span{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1.5s ease infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+  h1{font-family:var(--mono);font-size:clamp(24px,5vw,40px);font-weight:700;letter-spacing:-1px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;}
+  .subtitle{color:var(--muted);font-size:14px;font-weight:300;}
+  .tabs{display:flex;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:32px;}
+  .tab{flex:1;padding:12px 8px;text-align:center;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;transition:all .25s;color:var(--muted);border:none;background:none;font-family:var(--sans);}
+  .tab.active{background:linear-gradient(135deg,rgba(0,212,170,.15),rgba(0,153,255,.1));color:var(--accent);border:1px solid rgba(0,212,170,.25);}
+  .tab:hover:not(.active){color:var(--text);}
+  .panel{display:none;}
+  .panel.active{display:block;animation:fadeUp .3s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;}
+  .card-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px;}
+  .input-row{display:flex;gap:10px;}
+  input[type=text]{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;padding:12px 16px;outline:none;transition:border-color .2s;}
+  input[type=text]:focus{border-color:rgba(0,212,170,.5);box-shadow:0 0 0 3px rgba(0,212,170,.08);}
+  input::placeholder{color:var(--muted);}
+  .btn{padding:12px 24px;border-radius:10px;border:none;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:14px;transition:all .2s;white-space:nowrap;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#00b894);color:#0b0f1a;}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,212,170,.3);}
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .chip{padding:4px 12px;border-radius:100px;font-size:12px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;transition:all .15s;user-select:none;}
+  .chip:hover{border-color:var(--accent);color:var(--accent);}
+  .result{margin-top:20px;}
+  .interaction-card{background:var(--card2);border-radius:12px;padding:20px;margin-bottom:12px;border-left:4px solid var(--border);animation:fadeUp .3s ease both;}
+  .interaction-card.danger{border-left-color:var(--danger);}
+  .interaction-card.moderate{border-left-color:var(--warn);}
+  .interaction-card.mild{border-left-color:var(--mild);}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+  .badge.danger{background:rgba(255,71,87,.15);color:var(--danger);}
+  .badge.moderate{background:rgba(255,159,67,.15);color:var(--warn);}
+  .badge.mild{background:rgba(255,211,42,.15);color:var(--mild);}
+  .drug-names{font-family:var(--mono);font-size:16px;font-weight:700;margin-bottom:8px;}
+  .drug-names em{color:var(--accent);font-style:normal;}
+  .ic-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;margin-top:10px;}
+  .ic-value{font-size:13px;line-height:1.5;}
+  .specialist-card{background:var(--card2);border-radius:12px;padding:20px;margin-bottom:12px;border:1px solid var(--border);animation:fadeUp .3s ease both;display:flex;gap:16px;align-items:flex-start;}
+  .rank-num{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--accent);opacity:.25;min-width:32px;line-height:1;}
+  .rank-num.first{opacity:1;}
+  .spec-name{font-size:18px;font-weight:600;margin-bottom:4px;}
+  .spec-desc{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .spec-meta{display:flex;gap:10px;flex-wrap:wrap;}
+  .urgency-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600;}
+  .urg-high{background:rgba(255,159,67,.15);color:var(--warn);}
+  .urg-moderate{background:rgba(0,153,255,.12);color:var(--accent2);}
+  .urg-low{background:rgba(46,213,115,.12);color:var(--safe);}
+  .match-pill{background:rgba(0,212,170,.1);color:var(--accent);padding:4px 10px;border-radius:100px;font-size:11px;}
+  .banner{padding:14px 20px;border-radius:10px;font-size:13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;line-height:1.5;}
+  .banner.danger{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.25);color:#ffaaaa;}
+  .banner.safe{background:rgba(46,213,115,.08);border:1px solid rgba(46,213,115,.2);color:#aaffd8;}
+  .banner.info{background:rgba(0,153,255,.08);border:1px solid rgba(0,153,255,.2);color:#aad4ff;}
+  .disclaimer{text-align:center;color:var(--muted);font-size:11px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border);line-height:1.7;}
+  @media(max-width:600px){.input-row{flex-direction:column;}.tabs{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo-pill"><span></span> MediSahayak v1.0</div>
+    <h1>MediSahayak</h1>
+    <p class="subtitle">Drug Interaction Checker &nbsp;•&nbsp; Smart Symptom → Specialist Recommender</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('drug')">💊 Drug Interaction Checker</button>
+    <button class="tab" onclick="switchTab('symptom')">🩺 Symptom Recommender</button>
+  </div>
+
+  <div id="drug-panel" class="panel active">
+    <div class="card">
+      <div class="card-title">Enter Medicines</div>
+      <div class="input-row">
+        <input type="text" id="drug-input" placeholder="e.g. warfarin, aspirin, ibuprofen" onkeydown="if(event.key==='Enter') checkDrugs()"/>
+        <button class="btn btn-primary" onclick="checkDrugs()">Check</button>
+      </div>
+      <div class="chip-wrap">
+        <span class="chip" onclick="fillDrug('warfarin, aspirin')">warfarin + aspirin</span>
+        <span class="chip" onclick="fillDrug('sildenafil, nitrates')">sildenafil + nitrates</span>
+        <span class="chip" onclick="fillDrug('ssri, maoi')">ssri + maoi</span>
+        <span class="chip" onclick="fillDrug('metformin, alcohol')">metformin + alcohol</span>
+        <span class="chip" onclick="fillDrug('ibuprofen, paracetamol')">ibuprofen + paracetamol</span>
+        <span class="chip" onclick="fillDrug('amoxicillin, cetirizine')">amoxicillin + cetirizine</span>
+        <span class="chip" onclick="fillDrug('warfarin, aspirin, ibuprofen, lithium')">4-drug combo</span>
+      </div>
+    </div>
+    <div id="drug-result" class="result"></div>
+  </div>
+
+  <div id="symptom-panel" class="panel">
+    <div class="card">
+      <div class="card-title">Enter Your Symptoms</div>
+      <div class="input-row">
+        <input type="text" id="symptom-input" placeholder="e.g. chest pain, shortness of breath, dizziness" onkeydown="if(event.key==='Enter') checkSymptoms()"/>
+        <button class="btn btn-primary" onclick="checkSymptoms()">Analyse</button>
+      </div>
+      <div class="chip-wrap">
+        <span class="chip" onclick="fillSymptom('chest pain, palpitations, shortness of breath')">Heart symptoms</span>
+        <span class="chip" onclick="fillSymptom('headache, seizure, numbness, memory loss')">Neuro symptoms</span>
+        <span class="chip" onclick="fillSymptom('rash, itching, acne, skin lesion')">Skin symptoms</span>
+        <span class="chip" onclick="fillSymptom('stomach pain, nausea, bloating, heartburn')">Stomach symptoms</span>
+        <span class="chip" onclick="fillSymptom('joint pain, knee pain, back pain, stiffness')">Joint symptoms</span>
+        <span class="chip" onclick="fillSymptom('depression, anxiety, insomnia, panic attacks')">Mental health</span>
+        <span class="chip" onclick="fillSymptom('fever, cold, cough, body ache')">Common illness</span>
+      </div>
+    </div>
+    <div id="symptom-result" class="result"></div>
+  </div>
+
+  <p class="disclaimer">
+    ⚠ MediSahayak is for informational purposes only.<br>
+    It does <strong>not</strong> replace professional medical advice. Always consult a qualified doctor.
+  </p>
+</div>
+
+<script>
+var DRUGS=[
+  {d1:'warfarin',d2:'aspirin',sev:'DANGEROUS',desc:'Both are blood thinners. Combined use drastically increases risk of severe internal bleeding.',rec:'Avoid combination. Consult a haematologist or cardiologist immediately.'},
+  {d1:'warfarin',d2:'ibuprofen',sev:'DANGEROUS',desc:'NSAIDs like ibuprofen inhibit platelet function and potentiate warfarin\'s anticoagulant effect.',rec:'Use paracetamol instead. Monitor INR closely if combination is unavoidable.'},
+  {d1:'metformin',d2:'alcohol',sev:'DANGEROUS',desc:'Alcohol combined with metformin raises risk of lactic acidosis, a life-threatening condition.',rec:'Avoid all alcohol while on metformin. Seek emergency care if symptoms occur.'},
+  {d1:'sildenafil',d2:'nitrates',sev:'DANGEROUS',desc:'Combining sildenafil with nitrates causes severe, potentially fatal hypotension.',rec:'Absolutely contraindicated. Never combine these drugs.'},
+  {d1:'ssri',d2:'maoi',sev:'DANGEROUS',desc:'SSRIs with MAOIs can cause serotonin syndrome, a potentially life-threatening condition.',rec:'A washout period of at least 14 days is required between these medications.'},
+  {d1:'clopidogrel',d2:'omeprazole',sev:'DANGEROUS',desc:'Omeprazole significantly reduces clopidogrel\'s antiplatelet effect, increasing clot risk.',rec:'Switch to pantoprazole if a PPI is needed alongside clopidogrel.'},
+  {d1:'lithium',d2:'ibuprofen',sev:'DANGEROUS',desc:'Ibuprofen raises lithium plasma levels to potentially toxic concentrations.',rec:'Use paracetamol for pain. Monitor lithium levels closely.'},
+  {d1:'digoxin',d2:'amiodarone',sev:'DANGEROUS',desc:'Amiodarone inhibits digoxin clearance, leading to digoxin toxicity.',rec:'Reduce digoxin dose by 50% and monitor ECG and serum levels regularly.'},
+  {d1:'tramadol',d2:'ssri',sev:'DANGEROUS',desc:'This combination significantly increases risk of serotonin syndrome and seizures.',rec:'Avoid combination. Discuss alternative analgesics with your doctor.'},
+  {d1:'methotrexate',d2:'aspirin',sev:'DANGEROUS',desc:'Aspirin reduces methotrexate excretion, increasing risk of toxicity.',rec:'Avoid NSAIDs during methotrexate therapy. Monitor blood counts regularly.'},
+  {d1:'paracetamol',d2:'alcohol',sev:'MODERATE',desc:'Chronic alcohol use with paracetamol increases risk of liver damage.',rec:'Limit alcohol intake. Do not exceed recommended paracetamol dosage.'},
+  {d1:'ciprofloxacin',d2:'antacids',sev:'MODERATE',desc:'Antacids reduce ciprofloxacin absorption significantly.',rec:'Take ciprofloxacin 2 hours before or 6 hours after antacids.'},
+  {d1:'atorvastatin',d2:'erythromycin',sev:'MODERATE',desc:'Erythromycin inhibits CYP3A4, increasing atorvastatin levels and myopathy risk.',rec:'Consider temporarily stopping the statin during antibiotic course.'},
+  {d1:'amlodipine',d2:'simvastatin',sev:'MODERATE',desc:'Amlodipine raises simvastatin blood levels, increasing risk of muscle damage.',rec:'Limit simvastatin dose to 20 mg/day when used with amlodipine.'},
+  {d1:'metronidazole',d2:'alcohol',sev:'MODERATE',desc:'Causes disulfiram-like reaction: flushing, nausea, vomiting, palpitations.',rec:'Avoid alcohol during and 48 hours after metronidazole therapy.'},
+  {d1:'fluconazole',d2:'warfarin',sev:'MODERATE',desc:'Fluconazole inhibits warfarin metabolism, increasing risk of bleeding.',rec:'Monitor INR closely and reduce warfarin dose as necessary.'},
+  {d1:'lisinopril',d2:'potassium',sev:'MODERATE',desc:'ACE inhibitors can cause hyperkalaemia when combined with potassium supplements.',rec:'Monitor serum potassium regularly. Avoid high-potassium diet.'},
+  {d1:'ibuprofen',d2:'paracetamol',sev:'MILD',desc:'Generally safe to combine for short periods under medical guidance.',rec:'Use minimum effective doses. Avoid long-term combined use without supervision.'},
+  {d1:'cetirizine',d2:'alcohol',sev:'MILD',desc:'Both have CNS-depressant effects. Combination may increase drowsiness.',rec:'Avoid alcohol while taking antihistamines, especially if driving.'},
+  {d1:'omeprazole',d2:'calcium',sev:'MILD',desc:'Long-term omeprazole use may reduce calcium absorption.',rec:'Consider calcium supplementation if on long-term PPI therapy.'}
+];
+
+var SPECS=[
+  {name:'Cardiologist',desc:'Heart & Cardiovascular System Specialist',urg:'HIGH',syms:['chest pain','chest tightness','palpitations','shortness of breath','irregular heartbeat','heart racing','swollen ankles','dizziness','fainting','high blood pressure','hypertension','breathlessness']},
+  {name:'Neurologist',desc:'Brain, Spinal Cord & Nervous System Specialist',urg:'HIGH',syms:['headache','migraine','seizure','numbness','tingling','memory loss','confusion','tremor','weakness in limbs','difficulty speaking','vision changes','loss of balance','dizziness','paralysis','blackout']},
+  {name:'Gastroenterologist',desc:'Digestive System & GI Tract Specialist',urg:'MODERATE',syms:['stomach pain','abdominal pain','nausea','vomiting','diarrhoea','constipation','bloating','heartburn','acid reflux','blood in stool','difficulty swallowing','weight loss','jaundice','indigestion']},
+  {name:'Pulmonologist',desc:'Lungs & Respiratory System Specialist',urg:'HIGH',syms:['cough','chronic cough','shortness of breath','wheezing','chest pain on breathing','coughing blood','sputum','difficulty breathing','breathlessness','asthma','sleep apnea','snoring']},
+  {name:'Dermatologist',desc:'Skin, Hair & Nail Specialist',urg:'LOW',syms:['rash','itching','skin lesion','acne','eczema','psoriasis','hair loss','nail changes','mole changes','hives','dry skin','blisters','warts']},
+  {name:'Endocrinologist',desc:'Hormones & Metabolic Disorders Specialist',urg:'MODERATE',syms:['excessive thirst','frequent urination','weight gain','weight loss','fatigue','hair thinning','cold intolerance','heat intolerance','diabetes','thyroid swelling','irregular periods','excessive sweating','high blood sugar']},
+  {name:'Orthopaedic Surgeon',desc:'Bones, Joints & Musculoskeletal Specialist',urg:'MODERATE',syms:['joint pain','knee pain','back pain','neck pain','fracture','bone pain','muscle pain','swollen joint','limited movement','stiffness','sports injury','hip pain','shoulder pain']},
+  {name:'Psychiatrist',desc:'Mental Health & Psychiatric Disorders Specialist',urg:'HIGH',syms:['depression','anxiety','panic attacks','hallucinations','delusions','mood swings','suicidal thoughts','insomnia','eating disorder','obsessive thoughts','phobia','bipolar','psychosis','stress']},
+  {name:'Ophthalmologist',desc:'Eye & Vision Specialist',urg:'MODERATE',syms:['blurred vision','double vision','eye pain','eye redness','vision loss','floaters','watery eyes','dry eyes','sensitivity to light','itchy eyes']},
+  {name:'ENT Specialist',desc:'Ear, Nose & Throat Specialist',urg:'MODERATE',syms:['ear pain','hearing loss','ringing in ears','tinnitus','sore throat','runny nose','blocked nose','sinusitis','voice hoarseness','nosebleeds','sneezing','nasal polyps']},
+  {name:'Urologist',desc:'Urinary Tract & Reproductive Specialist',urg:'MODERATE',syms:['burning urination','frequent urination','blood in urine','pelvic pain','kidney stone','urinary incontinence','difficulty urinating','urinary tract infection']},
+  {name:'Gynaecologist',desc:'Female Reproductive Health Specialist',urg:'MODERATE',syms:['irregular periods','pelvic pain','vaginal discharge','missed period','pregnancy','ovarian cyst','endometriosis','heavy bleeding','menstrual cramps','fertility issues','menopause']},
+  {name:'Haematologist',desc:'Blood Disorders Specialist',urg:'HIGH',syms:['fatigue','easy bruising','excessive bleeding','anaemia','low platelets','swollen lymph nodes','pale skin','blood clots','frequent infections']},
+  {name:'Oncologist',desc:'Cancer Specialist',urg:'HIGH',syms:['unexplained weight loss','persistent fatigue','lump','unexplained bleeding','night sweats','persistent pain','chronic cough']},
+  {name:'General Physician',desc:'Primary Care & General Medicine',urg:'LOW',syms:['fever','cold','flu','body ache','weakness','mild cough','mild headache','sore throat','fatigue','loss of appetite','mild nausea']}
+];
+
+function findDrug(a,b){
+  var x=a.trim().toLowerCase(),y=b.trim().toLowerCase();
+  for(var i=0;i<DRUGS.length;i++){
+    var d=DRUGS[i];
+    if((d.d1===x&&d.d2===y)||(d.d1===y&&d.d2===x))return d;
+  }
+  return null;
+}
+
+function checkDrugs(){
+  var raw=document.getElementById('drug-input').value.trim();
+  if(!raw)return;
+  var drugs=raw.split(',').map(function(s){return s.trim();}).filter(function(s){return s.length>0;});
+  if(drugs.length<2){
+    document.getElementById('drug-result').innerHTML='<div class="banner info">⚠ Please enter at least <strong>two</strong> drug names separated by commas.</div>';
+    return;
+  }
+  var found=[];
+  for(var i=0;i<drugs.length;i++){
+    for(var j=i+1;j<drugs.length;j++){
+      var ix=findDrug(drugs[i],drugs[j]);
+      if(ix)found.push({d:ix,a:drugs[i],b:drugs[j]});
+    }
+  }
+  var html='';
+  var hasDanger=found.some(function(f){return f.d.sev==='DANGEROUS';});
+  if(hasDanger)html+='<div class="banner danger">⛔ <div><strong>CRITICAL:</strong> One or more DANGEROUS interactions detected. Do NOT take this combination without guidance from a qualified physician.</div></div>';
+  if(found.length===0){
+    html+='<div class="banner safe">✅ <div><strong>No known interactions found</strong> for this combination. Always confirm with a pharmacist or doctor before combining medications.</div></div>';
+  } else {
+    for(var k=0;k<found.length;k++){
+      var f=found[k];
+      var cls=f.d.sev==='DANGEROUS'?'danger':f.d.sev==='MODERATE'?'moderate':'mild';
+      var icon=f.d.sev==='DANGEROUS'?'🔴':f.d.sev==='MODERATE'?'🟠':'🟡';
+      html+='<div class="interaction-card '+cls+'" style="animation-delay:'+(k*80)+'ms">'
+           +'<div class="badge '+cls+'">'+icon+' '+f.d.sev+'</div>'
+           +'<div class="drug-names">'+cap(f.a)+' <em>+</em> '+cap(f.b)+'</div>'
+           +'<div class="ic-label">Effect</div><div class="ic-value">'+f.d.desc+'</div>'
+           +'<div class="ic-label">Recommendation</div><div class="ic-value">'+f.d.rec+'</div>'
+           +'</div>';
+    }
+  }
+  document.getElementById('drug-result').innerHTML=html;
+}
+
+function checkSymptoms(){
+  var raw=document.getElementById('symptom-input').value.trim();
+  if(!raw)return;
+  var symptoms=raw.split(',').map(function(s){return s.trim().toLowerCase();}).filter(function(s){return s.length>0;});
+  var scored=[];
+  for(var i=0;i<SPECS.length;i++){
+    var sp=SPECS[i];
+    var score=0;
+    for(var j=0;j<symptoms.length;j++){
+      for(var k=0;k<sp.syms.length;k++){
+        if(sp.syms[k].indexOf(symptoms[j])>=0||symptoms[j].indexOf(sp.syms[k])>=0)score++;
+      }
+    }
+    if(score>0)scored.push({sp:sp,score:score});
+  }
+  scored.sort(function(a,b){return b.score-a.score;});
+  var html='';
+  if(scored.length===0){
+    html='<div class="banner info">ℹ No specialist match found. Please consult a <strong>General Physician (GP)</strong> who can evaluate your condition and refer you appropriately.</div>';
+  } else {
+    var top=scored.slice(0,3);
+    for(var i=0;i<top.length;i++){
+      var sp=top[i].sp;
+      var score=top[i].score;
+      var urgCls=sp.urg==='HIGH'?'urg-high':sp.urg==='MODERATE'?'urg-moderate':'urg-low';
+      var urgIcon=sp.urg==='HIGH'?'🔴':sp.urg==='MODERATE'?'🟠':'🟢';
+      var urgText=sp.urg==='HIGH'?'High — consult within 24–48h':sp.urg==='MODERATE'?'Moderate — schedule soon':'Low — at your convenience';
+      html+='<div class="specialist-card" style="animation-delay:'+(i*80)+'ms">'
+           +'<div class="rank-num'+(i===0?' first':'')+'">'+(i+1)+'</div>'
+           +'<div style="flex:1">'
+           +'<div class="spec-name">'+sp.name+'</div>'
+           +'<div class="spec-desc">'+sp.desc+'</div>'
+           +'<div class="spec-meta">'
+           +'<span class="urgency-badge '+urgCls+'">'+urgIcon+' '+urgText+'</span>'
+           +'<span class="match-pill">✓ '+score+' symptom'+(score>1?'s':'')+' matched</span>'
+           +'</div></div></div>';
+    }
+  }
+  document.getElementById('symptom-result').innerHTML=html;
+}
+
+function switchTab(tab){
+  var tabs=document.querySelectorAll('.tab');
+  tabs[0].classList.toggle('active',tab==='drug');
+  tabs[1].classList.toggle('active',tab==='symptom');
+  document.getElementById('drug-panel').classList.toggle('active',tab==='drug');
+  document.getElementById('symptom-panel').classList.toggle('active',tab==='symptom');
+}
+function fillDrug(v){document.getElementById('drug-input').value=v;checkDrugs();}
+function fillSymptom(v){document.getElementById('symptom-input').value=v;checkSymptoms();}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+</script>
+</body>
+</html>
